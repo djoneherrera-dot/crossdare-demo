@@ -37,7 +37,7 @@
     const esc = Math.max(W / vw, H / vh);
     clique.style.left = `${W / 2 + (.505 - .5) * vw * esc}px`;
     clique.style.top = `${H / 2 + (.695 - .5) * vh * esc}px`;
-    clique.style.setProperty('--fs', `${Math.max(16, Math.min(56, 25 * esc))}px`);
+    clique.style.setProperty('--fs', `${Math.max(14, Math.min(38, 18 * esc))}px`);
   }
   posicionarClique(); addEventListener('resize', posicionarClique);
   if (calmo) { ve.removeAttribute('autoplay'); ve.pause(); ve.poster = 'assets/entrada-fim.webp'; pousar(); }
