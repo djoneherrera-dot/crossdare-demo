@@ -20,6 +20,7 @@
   const entrar = () => {
     if (body.classList.contains('entrou')) return;
     body.classList.add('entrou');
+    if (lenis) lenis.start();   // libera a rolagem suave (rodinha do mouse)
     $('#abertura').setAttribute('aria-hidden', 'true');
     setTimeout(() => { const v = $('.abertura-video'); v && v.pause(); }, 1300);
     const vi = $('.inicio-foto'); if (vi) { vi.preload = 'auto'; if (!calmo) vi.play().catch(() => {}); }
@@ -255,7 +256,6 @@
       lenis.on('scroll', () => { ScrollTrigger.update(); aoRolar(); });
       gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
       lenis.stop();
-      $('#logo-entrar').addEventListener('click', () => lenis.start());
     }
     gsap.to('.inicio-foto', { scale: 1, yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.inicio', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.from('.card', { y: 60, opacity: 0, stagger: .08, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.cards', start: 'top 80%' } });
