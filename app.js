@@ -33,8 +33,8 @@
   // ponto da logo no vídeo (50% x 69,5%) convertido para a tela, para o zoom mirar nela
   function mirarLogo() {
     const W = innerWidth, H = innerHeight, vw = 960, vh = 540, esc = Math.max(W / vw, H / vh);
-    ve.style.setProperty('--ox', `${W / 2 + (.5 - .5) * vw * esc}px`);
-    ve.style.setProperty('--oy', `${H / 2 + (.695 - .5) * vh * esc}px`);
+    ve.style.setProperty('--ox', `${W / 2 + (.503 - .5) * vw * esc}px`);
+    ve.style.setProperty('--oy', `${H / 2 + (.73 - .5) * vh * esc}px`);
   }
   mirarLogo(); addEventListener('resize', mirarLogo);
   let pousou = false;
@@ -43,10 +43,11 @@
     pousou = true;
     if (calmo) return entrar();
     ab.classList.add('zoom');
-    setTimeout(entrar, 1300);
+    setTimeout(entrar, 2100);
   };
   if (calmo) { ve.removeAttribute('autoplay'); ve.pause(); ve.poster = 'assets/entrada-fim.webp'; setTimeout(pousar, 1500); }
   else {
+    ve.addEventListener('timeupdate', () => { if (ve.currentTime >= 1.9) pousar(); });   // logo depois do pouso
     ve.addEventListener('ended', pousar);
     setTimeout(pousar, 4200);   // se o vídeo não tocar, entra mesmo assim
   }
