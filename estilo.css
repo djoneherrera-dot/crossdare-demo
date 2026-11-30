@@ -35,8 +35,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 900; line-height: .92; ma
 .logo-entrar:focus-visible { outline: none; }
 .logo-entrar:focus-visible { outline: none; }
 /* kettlebell encosta no chão -> zoom na logo -> tela preta -> site */
-.abertura.zoom .abertura-video { transform-origin: var(--ox, 50%) var(--oy, 70%); transform: scale(2.2); transition: transform 2.7s cubic-bezier(.35,0,.25,1); }
-.escuro { position: absolute; inset: 0; z-index: 3; background: #000; opacity: 0; pointer-events: none; transition: opacity 2.6s linear; }
+.abertura.zoom .abertura-video { transform-origin: var(--ox, 50%) var(--oy, 70%); transform: scale(2.2); transition: transform 1.6s cubic-bezier(.35,0,.25,1); }
+.escuro { position: absolute; inset: 0; z-index: 3; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.3s ease-in; }
 .abertura.zoom .escuro { opacity: 1; }
 body.entrou .abertura { opacity: 0; visibility: hidden; }
 

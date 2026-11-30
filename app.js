@@ -43,7 +43,7 @@
     pousou = true;
     if (calmo) return entrar();
     ab.classList.add('zoom');
-    setTimeout(entrar, 2700);
+    setTimeout(entrar, 1450);
   };
   if (calmo) { ve.removeAttribute('autoplay'); ve.pause(); ve.poster = 'assets/entrada-fim.webp'; setTimeout(pousar, 1500); }
   else {
