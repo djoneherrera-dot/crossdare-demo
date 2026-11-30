@@ -28,22 +28,27 @@
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   };
   $('#logo-entrar').addEventListener('click', entrar);
-  // "Clique aqui" aparece quando o kettlebell toca o chão (~2,2 s do vídeo)
+  // abertura: quando o kettlebell encosta no chão, zoom na logo, tela preta e o site entra sozinho
   const ve = $('.abertura-video'), ab = $('#abertura');
-  const pousar = () => ab.classList.add('pousou');
-  const clique = $('.clique');
-  function posicionarClique() {
-    const W = innerWidth, H = innerHeight, vw = 960, vh = 540;
-    const esc = Math.max(W / vw, H / vh);
-    clique.style.left = `${W / 2 + (.505 - .5) * vw * esc}px`;
-    clique.style.top = `${H / 2 + (.695 - .5) * vh * esc}px`;
-    clique.style.setProperty('--fs', `${Math.max(14, Math.min(38, 18 * esc))}px`);
+  // ponto da logo no vídeo (50% x 69,5%) convertido para a tela, para o zoom mirar nela
+  function mirarLogo() {
+    const W = innerWidth, H = innerHeight, vw = 960, vh = 540, esc = Math.max(W / vw, H / vh);
+    ve.style.setProperty('--ox', `${W / 2 + (.5 - .5) * vw * esc}px`);
+    ve.style.setProperty('--oy', `${H / 2 + (.695 - .5) * vh * esc}px`);
   }
-  posicionarClique(); addEventListener('resize', posicionarClique);
-  if (calmo) { ve.removeAttribute('autoplay'); ve.pause(); ve.poster = 'assets/entrada-fim.webp'; pousar(); }
+  mirarLogo(); addEventListener('resize', mirarLogo);
+  let pousou = false;
+  const pousar = () => {
+    if (pousou || body.classList.contains('entrou')) return;
+    pousou = true;
+    if (calmo) return entrar();
+    ab.classList.add('zoom');
+    setTimeout(entrar, 1300);
+  };
+  if (calmo) { ve.removeAttribute('autoplay'); ve.pause(); ve.poster = 'assets/entrada-fim.webp'; setTimeout(pousar, 1500); }
   else {
     ve.addEventListener('ended', pousar);
-    setTimeout(pousar, 4200);   // se o vídeo não tocar, aparece mesmo assim
+    setTimeout(pousar, 4200);   // se o vídeo não tocar, entra mesmo assim
   }
   setTimeout(() => $('#logo-entrar').focus({ preventScroll: true }), 100);
 
