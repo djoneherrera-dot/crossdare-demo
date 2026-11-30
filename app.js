@@ -43,11 +43,11 @@
     pousou = true;
     if (calmo) return entrar();
     ab.classList.add('zoom');
-    setTimeout(entrar, 2100);
+    setTimeout(entrar, 2700);
   };
   if (calmo) { ve.removeAttribute('autoplay'); ve.pause(); ve.poster = 'assets/entrada-fim.webp'; setTimeout(pousar, 1500); }
   else {
-    ve.addEventListener('timeupdate', () => { if (ve.currentTime >= 1.9) pousar(); });   // logo depois do pouso
+    ve.addEventListener('timeupdate', () => { if (ve.currentTime >= 1.15) pousar(); });   // instante em que o kettlebell toca o chão
     ve.addEventListener('ended', pousar);
     setTimeout(pousar, 4200);   // se o vídeo não tocar, entra mesmo assim
   }
