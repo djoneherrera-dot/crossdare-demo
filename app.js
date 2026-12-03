@@ -74,7 +74,7 @@
     $$('.palavra', el).forEach(p => p.setAttribute('aria-hidden', 'true'));
     el.classList.add('letras');
   }
-  $$('.inicio h1, .inicio-sub, .vidro strong, .vidro span, .faixa-linha span, .titulo-secao, .fase, .app-texto h2, .app-texto p, .selo, .card h3, .card p, .consulte, .contato-titulo, .contato-sub, .contato-bloco h3, .contato-bloco p, .topo-nav a, .rodape p').forEach(separar);
+  if (toque) separar($('.inicio h1')); else $$('.inicio h1, .inicio-sub, .vidro strong, .vidro span, .faixa-linha span, .titulo-secao, .fase, .app-texto h2, .app-texto p, .selo, .card h3, .card p, .consulte, .contato-titulo, .contato-sub, .contato-bloco h3, .contato-bloco p, .topo-nav a, .rodape p').forEach(separar);
 
   /* ---------- TÍTULO QUE EMBARALHA (efeito "Decrypted Text") ---------- */
   function embaralhar(h) {
@@ -143,8 +143,11 @@
     img.onerror = res;
     img.src = `assets/arranco/f${String(i + 1).padStart(3, '0')}.webp`;
   });
+  let larguraCanvas = 0;
   function ajustarCanvas() {
-    const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    if (toque && larguraCanvas === innerWidth) return;
+    larguraCanvas = innerWidth;
+    const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, toque ? 1.5 : 2);
     canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
     desenhar(atual);
   }
@@ -171,9 +174,10 @@
 
   const fases = $$('.fase');
   const barraProg = $('.arranco-progresso span');
+  let ultimoDesenho = -1;
   function progressoArranco(p) {
     atual = Math.min(TOTAL - 1, Math.max(0, Math.round(p * (TOTAL - 1))));
-    desenhar(atual);
+    if (atual !== ultimoDesenho || !carregado[atual]) { desenhar(atual); if (carregado[atual]) ultimoDesenho = atual; }
     fases.forEach(f => f.classList.toggle('ativa', p >= +f.dataset.de && p < +f.dataset.ate));
     if (barraProg) barraProg.style.transform = `scaleY(${p})`;
   }
@@ -226,26 +230,36 @@
     return faixa > 0 ? Math.min(1, Math.max(0, -r.top / faixa)) : 0;
   }
   const arranco = $('#arranco');
-  function aoRolar() {
+  const perto = el => { const r = el.getBoundingClientRect(); return r.bottom > -innerHeight && r.top < innerHeight * 2; };
+  let rolando = 0;
+  function aoRolarAgora() {
+    rolando = 0;
     if (calmo) return;
-    progressoArranco(progressoDe(arranco));
-    mostrarTela(Math.min(telas.length - 1, Math.floor(progressoDe(app) * telas.length)));
+    if (perto(arranco)) progressoArranco(progressoDe(arranco));
+    if (perto(app)) mostrarTela(Math.min(telas.length - 1, Math.floor(progressoDe(app) * telas.length)));
   }
+  function aoRolar() { if (!rolando) rolando = requestAnimationFrame(aoRolarAgora); }
   if (calmo) { progressoArranco(1); fases.forEach(f => f.classList.add('ativa')); }
 
   // letreiro que corre com a velocidade da rolagem (efeito "Scroll Velocity")
-  const linhas = $$('.faixa-linha').map(el => ({ el, dir: +el.dataset.vel, x: 0 }));
-  let ultimoY = scrollY, vel = 0;
+  const linhas = $$('.faixa-linha').map(el => ({ el, dir: +el.dataset.vel, x: 0, meio: el.scrollWidth / 2 }));
+  const medirFaixa = () => linhas.forEach(l => { l.meio = l.el.scrollWidth / 2; });
+  addEventListener('load', medirFaixa);
+  if (document.fonts) document.fonts.ready.then(medirFaixa);
+  let ultimoY = scrollY, vel = 0, faixaVisivel = true;
+  const faixa = $('.faixa');
+  if (faixa && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { faixaVisivel = e.isIntersecting; }).observe(faixa);
   function laco() {
+    requestAnimationFrame(laco);
     const y = scrollY; vel += ((y - ultimoY) - vel) * .1; ultimoY = y;
+    if (!faixaVisivel) return;
     linhas.forEach(l => {
-      const meio = l.el.scrollWidth / 2;
+      const meio = l.meio;
       l.x -= l.dir * (0.6 + Math.abs(vel) * .35);
       if (l.x <= -meio) l.x += meio;
       if (l.x > 0) l.x -= meio;
       l.el.style.transform = `translate3d(${l.x}px,0,0)`;
     });
-    requestAnimationFrame(laco);
   }
   if (!calmo) requestAnimationFrame(laco);
 
@@ -257,7 +271,7 @@
       gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
       lenis.stop();
     }
-    gsap.to('.inicio-foto', { scale: 1, yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.inicio', start: 'top top', end: 'bottom top', scrub: true } });
+    if (!toque) gsap.to('.inicio-foto', { scale: 1, yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.inicio', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.from('.card', { y: 60, opacity: 0, stagger: .08, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.cards', start: 'top 80%' } });
   }
   addEventListener('scroll', aoRolar, { passive: true });

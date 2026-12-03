@@ -277,3 +277,14 @@ body.entrou .whats-flutuante { transform: scale(1); }
   .chip:nth-child(even) { left: auto; right: -14%; top: 70%; }
 }
 @media (prefers-reduced-motion: reduce) { .celular, .chip.ativo, .app-palco::before, .cronometro { animation: none; } }
+
+/* CELULAR LEVE: tira os efeitos que mais pesam no toque */
+@media (hover: none), (max-width: 860px) {
+  .grao { display: none; }
+  .topo { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(14,14,14,.92); }
+  .vidro { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(28,28,28,.85); }
+  .celular { animation: none; will-change: transform; }
+  .celular.trocando { animation: giro .7s cubic-bezier(.3,1.4,.5,1); }
+  .app-palco::before { animation: none; }
+  .t-btn.vermelho::after { animation-duration: 4s; }
+}
